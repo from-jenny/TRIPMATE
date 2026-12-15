@@ -1,0 +1,11 @@
+{
+  "name": "같이 떠나요 · 여행 플래너",
+  "short_name": "같이 떠나요",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5f7",
+  "theme_color": "#0d1321",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
