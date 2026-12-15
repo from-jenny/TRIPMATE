@@ -91,6 +91,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}tex
 .empty{border:1.5px dashed var(--line);border-radius:20px;padding:32px;text-align:center;color:var(--mute);display:grid;gap:12px;justify-items:center}
 .empty h3{color:var(--ink)}
 .tcard{position:relative;border-radius:22px;overflow:hidden;color:#fff;text-decoration:none;min-height:220px;display:flex;flex-direction:column;justify-content:space-between;padding:18px;isolation:isolate;transition:transform .2s}
+.bgp,.shade{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.bgp{object-fit:cover}.shade{background:linear-gradient(100deg,rgba(6,12,24,.62),rgba(6,12,24,.18) 75%)}
+.bgprev{position:relative;height:190px;border-radius:16px;overflow:hidden;isolation:isolate;color:#fff;padding:18px;font-size:22px;flex:none}.bgprev>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.sw button{border:2px solid transparent;background:none;border-radius:12px;padding:4px;cursor:pointer;font-size:13px;display:grid;gap:4px}.sw i{display:block;height:40px;border-radius:8px}.sw button[aria-pressed=true]{border-color:var(--acc);font-weight:700}
+.tbox{display:grid;gap:8px;align-content:start}.tact{display:flex;gap:8px;justify-content:flex-end}
 .tcard:hover{transform:translateY(-3px)}.tcard>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .tcard .dest{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
 .tcard::after{content:'';position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(transparent,rgba(5,12,24,.45));z-index:-1}
@@ -170,17 +174,37 @@ const MTH_D={card:'카드',cash:'현금',etc:'기타'},MTH_O={cash:'현금',trav
 const WAL={cash:'현금',travel:'트래블카드'};
 
 /* ---------- 풍경 ---------- */
-const PAL=[['#0d3a5c','#f4a36c','#ffdcae','#0a2d48'],['#123d6b','#6fb8db','#e2f4fa','#0d3150'],['#1d2b4f','#e07a5f','#f9c9a1','#141f3a'],['#0b4f4a','#7fcab4','#f1e6c4','#08393a'],['#27365f','#f0a58f','#ffe2cc','#1b2747'],['#0f2f4f','#f7b267','#fde4b8','#0a2238']];
+/* 앞의 6개는 자동 배경에 쓰여요. 새 색은 뒤에만 추가하세요. */
+const PAL=[['#0d3a5c','#f4a36c','#ffdcae','#0a2d48','노을'],['#123d6b','#6fb8db','#e2f4fa','#0d3150','맑은 낮'],['#1d2b4f','#e07a5f','#f9c9a1','#141f3a','붉은 저녁'],['#0b4f4a','#7fcab4','#f1e6c4','#08393a','초록 숲'],['#27365f','#f0a58f','#ffe2cc','#1b2747','살구빛'],['#0f2f4f','#f7b267','#fde4b8','#0a2238','금빛'],['#3f5486','#f2a3b3','#ffe3e0','#2a3966','분홍 새벽'],['#060c1c','#1f4068','#5b8db5','#050a17','밤하늘']];
+const PALN=6,SCN={mountain:'산',sea:'바다',city:'도시'};
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
-function scene(seed,plane){const i=hash(seed)%PAL.length,p=PAL[i],sx=620+hash(seed+'x')%380;
+const okPhoto=d=>typeof d==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d);
+const bgOf=(seed,bg)=>({v:SCN[bg?.v]?bg.v:'mountain',p:PAL[bg?.p]?bg.p:hash(seed)%PALN,photo:okPhoto(bg?.photo)?bg.photo:''});
+const glint=sx=>`<g fill="#fff8ec">${[0,1,2,3,4,5].map(k=>`<rect x=${sx-60+k*6} y=${384+k*16} width=${120-k*12} height=3 rx=1.5 opacity=${.7-k*.1} />`).join('')}</g>`;
+const LAND={
+ mountain:(p,sx)=>`<path d="M0 318 L120 258 L230 292 L380 196 L520 284 L650 238 L800 300 L960 232 L1080 282 L1200 250 V520 H0Z" fill="${mix(p[3],p[1],.5)}"/><path d="M0 352 L170 290 L320 340 L470 282 L640 350 L820 296 L1000 346 L1200 300 V520 H0Z" fill="${mix(p[3],p[1],.22)}"/><rect y=372 width=1200 height=148 fill="${p[3]}"/>${glint(sx)}`,
+ sea:(p,sx)=>`<path d="M0 306 Q110 262 230 284 T430 306Z" fill="${mix(p[3],p[1],.55)}"/><rect y=305 width=1200 height=215 fill="${mix(p[3],p[1],.36)}"/><path d="M0 346 Q150 334 300 346 T600 346 T900 346 T1200 346 V520 H0Z" fill="${mix(p[3],p[1],.18)}"/><path d="M0 392 Q150 378 300 392 T600 392 T900 392 T1200 392 V520 H0Z" fill="${p[3]}"/><g fill="#fff8ec">${[0,1,2,3].map(k=>`<rect x=${sx-52+k*8} y=${314+k*14} width=${104-k*16} height=3 rx=1.5 opacity=${.75-k*.14} />`).join('')}</g><g transform="translate(${sx-190} 338)"><path d="M0 -64 V0 H-34Z" fill="#fff8ec"/><path d="M5 -52 V0 H28Z" fill="#fff8ec" opacity=.8 /><path d="M-42 5 H38 L26 18 H-30Z" fill="${mix(p[3],'#000000',.25)}"/></g>`,
+ city:(p,sx)=>{const B=[[0,70,90],[64,60,130],[130,80,104],[216,56,160],[280,90,118],[378,60,150],[446,84,96],[538,56,142],[602,90,110],[700,60,170],[768,80,120],[856,64,150],[928,90,100],[1026,60,138],[1092,108,112]],F=[[20,74,62],[110,58,96],[184,88,54],[290,60,104],[364,96,66],[480,62,88],[560,96,52],[672,64,98],[750,90,62],[860,60,108],[934,100,58],[1050,62,90],[1128,72,64]],bk=mix(p[3],p[1],.48),fr=mix(p[3],p[1],.16);
+  return B.map(([x,w,h])=>`<rect x=${x} y=${388-h} width=${w} height=${h+4} fill="${bk}"/>`).join('')+`<path d="M1000 392 V210 L1012 196 V150 L1016 112 L1020 150 V196 L1032 210 V392Z" fill="${bk}"/>`+F.map(([x,w,h])=>`<rect x=${x} y=${388-h} width=${w} height=${h+4} fill="${fr}"/>`).join('')+`<g fill="#ffe2a3">`+F.map(([x,w,h],i)=>{let o='';for(let r=0;r<Math.floor((h-16)/16);r++)for(let c=0;c<Math.floor((w-14)/14);c++)if((i*7+r*5+c*3)%4<2)o+=`<rect x=${x+10+c*14} y=${398-h+r*16} width=6 height=8 opacity=.85 />`;return o}).join('')+`</g><rect y=388 width=1200 height=132 fill="${p[3]}"/>${glint(sx)}`}
+};
+function scene(seed,plane,bg){const g=bgOf(seed,bg);if(g.photo)return`<img class=bgp src="${g.photo}" alt=""><i class=shade></i>`;
+ const i=g.p,p=PAL[i],sx=620+hash(seed+'x')%380;
  return`<svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden=true><defs><linearGradient id=g${i} x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="${p[0]}"/><stop offset=.66 stop-color="${p[1]}"/><stop offset=1 stop-color="${p[2]}"/></linearGradient><radialGradient id=s${i}><stop offset=0 stop-color="#fff" stop-opacity=.9 /><stop offset=1 stop-color="#fff" stop-opacity=0 /></radialGradient></defs>
- <rect width=1200 height=520 fill="url(#g${i})"/><circle cx=${sx} cy=262 r=190 fill="url(#s${i})" opacity=.55 /><circle cx=${sx} cy=262 r=58 fill="#fff8ec"/>
- <path d="M0 318 L120 258 L230 292 L380 196 L520 284 L650 238 L800 300 L960 232 L1080 282 L1200 250 V520 H0Z" fill="${mix(p[3],p[1],.5)}"/>
- <path d="M0 352 L170 290 L320 340 L470 282 L640 350 L820 296 L1000 346 L1200 300 V520 H0Z" fill="${mix(p[3],p[1],.22)}"/>
- <rect y=372 width=1200 height=148 fill="${p[3]}"/>
- <g fill="#fff8ec">${[0,1,2,3,4,5].map(k=>`<rect x=${sx-60+k*6} y=${384+k*16} width=${120-k*12} height=3 rx=1.5 opacity=${.7-k*.1} />`).join('')}</g>
- ${plane?`<path d="M80 200 C 360 120, 640 120, 980 70" fill=none stroke="#fff" stroke-width=2 stroke-dasharray="2 10" stroke-linecap=round opacity=.6 /><g class=plane><g transform="translate(1000 66) rotate(-10)" fill="#fff"><path d="M-30 0 L26 -3.5 Q38 0 26 3.5 Z"/><path d="M-2 -2 L-15 -26 L-7 -26 L12 -2 Z"/><path d="M-2 2 L-15 26 L-7 26 L12 2 Z"/><path d="M-26 -1 L-33 -12 L-28 -12 L-19 -1Z"/></g></g>`:''}</svg>`}
+ <rect width=1200 height=520 fill="url(#g${i})"/><circle cx=${sx} cy=262 r=190 fill="url(#s${i})" opacity=.55 /><circle cx=${sx} cy=262 r=58 fill="#fff8ec"/>${LAND[g.v](p,sx)}
+ ${plane?`<path d="M700 128 C 800 116, 890 94, 972 72" fill=none stroke="#fff" stroke-width=2 stroke-dasharray="2 10" stroke-linecap=round opacity=.6 /><g class=plane><g transform="translate(1000 66) rotate(-10)" fill="#fff"><path d="M-30 0 L26 -3.5 Q38 0 26 3.5 Z"/><path d="M-2 -2 L-15 -26 L-7 -26 L12 -2 Z"/><path d="M-2 2 L-15 26 L-7 26 L12 2 Z"/><path d="M-26 -1 L-33 -12 L-28 -12 L-19 -1Z"/></g></g>`:''}</svg>`}
 
+/* ---------- 배경 바꾸기 ---------- */
+function openBg(id){const t=S.trips.find(x=>x.id===(id||S.tid));if(!t)return;cur={kind:'bg',trip:t,d:bgOf(t.id,t.bg)};drawBg();$('#ov').hidden=false}
+function drawBg(){const{trip:t,d}=cur;
+ $('#sheet').innerHTML=`<h2>배경 바꾸기</h2><div class=bgprev>${scene(t.id,1,d)}<b>${esc(t.title||'제목 없는 여행')}</b></div>
+ <div class=fld><label for=bgf>내 사진</label><input id=bgf type=file accept="image/*">${d.photo?'<button type=button class="btn sm" data-bg=nophoto>사진 빼고 그림 배경 쓰기</button>':'<p class=k>사진을 고르면 크기를 줄여서 저장해요. 이 여행의 일행 모두에게 보여요.</p>'}</div>
+ ${d.photo?'':`<div class=fld><label>풍경</label><div class=seg>${Object.entries(SCN).map(([k,l])=>`<button type=button data-bg=v data-v=${k} aria-pressed=${d.v===k}>${l}</button>`).join('')}</div></div>
+ <div class=fld><label>색</label><div class=sw>${PAL.map((p,i)=>`<button type=button data-bg=p data-v=${i} aria-pressed=${d.p===i}><i style="background:linear-gradient(${p[0]},${p[1]} 65%,${p[2]})"></i>${p[4]}</button>`).join('')}</div></div>`}
+ <div class=acts><button type=button class=btn data-act=close>취소</button><button class="btn pri" type=submit>저장</button></div>`}
+async function shrink(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();
+  for(const[mw,q]of[[1400,.8],[1400,.65],[1100,.65],[900,.55],[700,.5]]){const r=Math.min(1,mw/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*r));c.height=Math.max(1,Math.round(im.naturalHeight*r));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<=400000)return d}
+  throw new Error('too big')}finally{URL.revokeObjectURL(u)}}
+async function saveBg(){const{trip:t,d}=cur;try{await BE.updateTrip(t.id,{bg:{v:d.v,p:d.p,photo:d.photo||''}});close();toast('배경을 바꿨어요')}catch(e){fail(e)}}
 /* ---------- 백엔드: Firebase 또는 체험 모드 ---------- */
 const CFG=window.FIREBASE_CONFIG||{};
 async function fireBackend(){
@@ -203,6 +227,7 @@ async function fireBackend(){
   removePerson(id,p){const o={people:F.arrayRemove(p)};if(p.uid)o.members=F.arrayRemove(p.uid);return F.updateDoc(T(id),o)},
   putItem(t,i,o){return F.setDoc(I(t,i),o)},
   delItem(t,i){return F.deleteDoc(I(t,i))},
+  async listItems(t){return docs(await F.getDocs(F.collection(db,'trips',t,'items')))},
   async delTrip(t,ids,inv){for(const i of ids)await F.deleteDoc(I(t,i));if(inv)await F.deleteDoc(F.doc(db,'invites',inv)).catch(()=>{});await F.deleteDoc(T(t))},
   async invite(t,code){await F.setDoc(F.doc(db,'invites',code),{tripId:t});await F.updateDoc(T(t),{invite:code})},
   async join(code,me){const s=await F.getDoc(F.doc(db,'invites',code));if(!s.exists())throw{code:'nocode'};const t=s.data().tripId;await F.updateDoc(T(t),{members:F.arrayUnion(me.uid),people:F.arrayUnion({id:me.uid,name:me.nick,uid:me.uid})});return t}};
@@ -228,6 +253,7 @@ function localBackend(){
   async removePerson(id,p){const t=tr(id);t.people=(t.people||[]).filter(x=>x.id!==p.id);if(p.uid)t.members=t.members.filter(x=>x!==p.uid);sv()},
   async putItem(t,i,o){(st.items[t]=st.items[t]||{})[i]=o;sv()},
   async delItem(t,i){if(st.items[t])delete st.items[t][i];sv()},
+  async listItems(t){return Object.entries(st.items[t]||{}).map(([id,v])=>({...v,id}))},
   async delTrip(t,ids,inv){delete st.trips[t];delete st.items[t];if(inv)delete st.invites[inv];sv()},
   async invite(t,code){st.invites[code]=t;tr(t).invite=code;sv()},
   async join(code,m){const t=st.invites[code];if(!t||!st.trips[t])throw{code:'nocode'};const x=st.trips[t];if(!x.members.includes(m.uid))x.members.push(m.uid);if(!x.people.some(p=>p.id===m.uid))x.people.push({id:m.uid,name:m.nick,uid:m.uid});sv();return t}};
@@ -307,7 +333,7 @@ function openForm(kind,item,pre={}){
  if(!item){if(kind==='expense'){v.date=v.date||defDay();v.payer=v.payer??myId();v.method=v.method||(isOv(t)?'cash':'card')}
   if(kind==='booking'&&!v.date)v.date=t?.start||'';if(kind==='fx')v.date=v.date||today();if(kind==='trip'){v.from=v.from||'서울';v.type=v.type||'domestic'}}
  cur={kind,item,pre};
- $('#sheet').innerHTML=`<h2>${F.t} ${item?'수정':kind==='trip'?'만들기':'추가'}</h2>`+F.f.map(f=>fld(f,v[f[0]],v,t)).join('')+`<div class=acts>${item?'<button type=button class="btn del" data-act=fdel>삭제</button><span style="flex:1"></span>':''}<button type=button class=btn data-act=close>취소</button><button class="btn pri" type=submit>저장</button></div>`;
+ $('#sheet').innerHTML=`<h2>${F.t} ${item?'수정':kind==='trip'?'만들기':'추가'}</h2>`+F.f.map(f=>fld(f,v[f[0]],v,t)).join('')+`<div class=acts>${item&&(kind!=='trip'||item.owner===myId())?'<button type=button class="btn del" data-act=fdel>삭제</button><span style="flex:1"></span>':''}<button type=button class=btn data-act=close>취소</button><button class="btn pri" type=submit>저장</button></div>`;
  $('#ov').hidden=false;syncForm();setTimeout(()=>$('#sheet input:not([type=hidden]),#sheet select')?.focus(),30)}
 function syncForm(){const f=$('#sheet');if(!cur||!f.elements.length)return;const t=T(),E=f.elements;
  if(cur.kind==='trip'){const ty=E.type.value;$$('[data-show]',f).forEach(e=>e.hidden=e.dataset.show!==ty);const c=E.cur.value,r=$('.ru',f);if(r)r.textContent=ci(c)[3]+' '+c+' 당'}
@@ -336,14 +362,15 @@ function collect(){const fdt=new FormData($('#sheet')),o={},t=T();
   else o[k]=(fdt.get(k)??'').toString().trim()}
  if(o.link&&!/^https:\/\//i.test(o.link))o.link='https://'+o.link.replace(/^https?:\/\//i,'');
  return o}
-async function submit(e){e.preventDefault();if(!cur||cur.kind==='ask'||cur.kind==='invite')return;const o=collect(),F=FORMS[cur.kind],E=$('#sheet').elements;
+async function submit(e){e.preventDefault();if(!cur||cur.kind==='ask'||cur.kind==='invite')return;if(cur.kind==='bg')return saveBg();const o=collect(),F=FORMS[cur.kind],E=$('#sheet').elements;
  const miss=F.f.find(([k,,ty,op])=>op?.req&&(ty==='money'?!(o.amount>0):ty==='fxamt'?!(o.amt>0):!o[k]));
  if(miss){toast(miss[1]+'을(를) 입력해 주세요');E[miss[2]==='money'?'amount':miss[2]==='fxamt'?'amt':miss[0]]?.focus();return}
  if(cur.kind==='expense'&&o.rmode==='manual'&&!o.rate){toast('적용할 환율을 넣어 주세요');E.mrate.focus();return}
  if(cur.kind==='trip'&&o.start&&o.end&&o.end<o.start){toast('오는 날이 가는 날보다 빨라요');return}
  const{kind,item,pre}=cur,id=item?.id||uid();
  try{
-  if(kind==='trip'){if(item)await BE.updateTrip(id,o);else{await BE.createTrip(id,{...o,owner:myId(),members:[myId()],people:[{id:myId(),name:S.me.nick,uid:myId()}],created:Date.now()});location.hash='trip-'+id}close();return}
+  if(kind==='trip'){if(item&&isOv(item)&&(o.type!==item.type||o.cur!==item.cur)&&(await BE.listItems(id)).some(x=>x.kind==='fx'||x.cur===item.cur)){toast(item.cur+' 금액 기록이 있어서 여행 종류나 통화를 바꿀 수 없어요');return}
+   if(item){await BE.updateTrip(id,o);toast('여행 정보를 수정했어요')}else{await BE.createTrip(id,{...o,owner:myId(),members:[myId()],people:[{id:myId(),name:S.me.nick,uid:myId()}],created:Date.now()});location.hash='trip-'+id}close();return}
   await BE.putItem(S.tid,id,strip({...(item||{created:Date.now(),by:myId()}),...o,kind}));
   if(pre.fromIdea){const i=S.items.find(x=>x.id===pre.fromIdea);if(i)await BE.putItem(S.tid,i.id,strip({...i,done:true}))}
   close();toast('저장했어요')}catch(err){fail(err)}}
@@ -352,7 +379,7 @@ function close(){$('#ov').hidden=true;cur=null}
 function ask(msg,ok='삭제'){return new Promise(res=>{cur={kind:'ask',res};$('#sheet').innerHTML=`<h3>${msg}</h3><div class=acts><button type=button class=btn data-act=close>취소</button><button type=button class="btn pri" data-act=yes>${ok}</button></div>`;$('#ov').hidden=false})}
 let tt=null;function toast(m,undo){const el=$('#toast');el.innerHTML=`<span>${esc(m)}</span>${undo?'<button type=button>되돌리기</button>':''}`;el.hidden=false;if(undo)el.querySelector('button').onclick=()=>{undo();el.hidden=true};clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,undo?6000:3200)}
 const ERR={'auth/email-already-in-use':'이미 쓰고 있는 닉네임이에요. 다른 닉네임을 써 주세요.','auth/invalid-credential':'닉네임이나 비밀번호가 맞지 않아요.','auth/wrong-password':'닉네임이나 비밀번호가 맞지 않아요.','auth/user-not-found':'닉네임이나 비밀번호가 맞지 않아요.','auth/weak-password':'비밀번호는 6자 이상이어야 해요.','auth/too-many-requests':'시도가 너무 많아요. 잠시 뒤에 다시 해 주세요.','auth/operation-not-allowed':'Firebase에서 이메일/비밀번호 로그인을 켜 주세요 (배포가이드 2단계).','auth/network-request-failed':'인터넷 연결을 확인해 주세요.','permission-denied':'권한이 없어요. 이 여행의 일행인지 확인해 주세요.','nocode':'초대 코드를 찾을 수 없어요.','notfound':'여행을 찾을 수 없어요.'};
-function fail(e){console.error(e);toast(ERR[e?.code]||'저장하지 못했어요. 연결을 확인해 주세요.')}
+function fail(e,m){console.error(e);toast(ERR[e?.code]||m||'저장하지 못했어요. 연결을 확인해 주세요.')}
 const put=(id,o)=>BE.putItem(S.tid,id,strip(o)).catch(fail);
 async function removeItem(it){try{await BE.delItem(S.tid,it.id);toast('삭제했어요',()=>put(it.id,it))}catch(e){fail(e)}}
 
@@ -371,13 +398,13 @@ function vLogin(){const m=S.loginMode||'in';
 function vTrips(){const now=today();
  const ts=[...S.trips].sort((a,b)=>{const pa=(a.end||a.start||'9')<now,pb=(b.end||b.start||'9')<now;if(pa!==pb)return pa?1:-1;return pa?(b.start||'').localeCompare(a.start||''):(a.start||'9').localeCompare(b.start||'9')});
  return`<section class=wrap><div class=head style="margin-top:12px"><div><h1 style="font-size:clamp(30px,4vw,42px)">${esc(S.me.nick)}님의 여행</h1><p class=sub>다가오는 여행이 먼저 보여요.</p></div><button class="btn pri" data-act=newtrip>+ 새 여행</button></div>
- ${ts.length?`<div class=grid>${ts.map(t=>{const d=dday(t);return`<a class=tcard href="#trip-${esc(t.id)}">${scene(t.id)}<div class=chips><span class="tag gl">${t.type==='overseas'?'해외 · '+esc(t.cur||''):'국내'}</span><span class="tag gl">${d.v}</span></div><div><div class=dest>${esc(t.dest||'여행지 미정')}</div><p style="font-weight:600">${esc(t.title||'제목 없는 여행')}</p><p style="opacity:.85;font-size:14.5px">${t.start?fd(t.start)+' – '+fd(t.end||t.start):'날짜 미정'} · ${(t.people||[]).length}명</p></div></a>`}).join('')}</div>`
+ ${ts.length?`<div class=grid>${ts.map(t=>{const d=dday(t);return`<div class=tbox><a class=tcard href="#trip-${esc(t.id)}">${scene(t.id,0,t.bg)}<div class=chips><span class="tag gl">${t.type==='overseas'?'해외 · '+esc(t.cur||''):'국내'}</span><span class="tag gl">${d.v}</span></div><div><div class=dest>${esc(t.dest||'여행지 미정')}</div><p style="font-weight:600">${esc(t.title||'제목 없는 여행')}</p><p style="opacity:.85;font-size:14.5px">${t.start?fd(t.start)+' – '+fd(t.end||t.start):'날짜 미정'} · ${(t.people||[]).length}명</p></div></a><div class=tact><button class="btn sm" data-act=edittrip data-id="${esc(t.id)}">수정</button>${t.owner===myId()?`<button class="btn sm del" data-act=deltrip data-id="${esc(t.id)}">삭제</button>`:`<button class="btn sm del" data-act=leave data-id="${esc(t.id)}">나가기</button>`}</div></div>`}).join('')}</div>`
  :`<div class=empty><h3>첫 여행을 만들어 볼까요?</h3><p>제목, 여행지, 날짜만 정하면 시작할 수 있어요. 초대 코드를 받았다면 아래에 넣어 주세요.</p><button class="btn pri" data-act=newtrip>새 여행 만들기</button></div>`}
  <form class=card data-form=join style="max-width:520px"><h3>초대 코드로 참여하기</h3><div class=inl style="grid-template-columns:minmax(0,1fr) auto"><input name=code placeholder="예: K7P2QX" maxlength=12 autocapitalize=characters aria-label="초대 코드"><button class="btn pri">참여</button></div></form></section>`}
 function hero(){const t=T(),d=tripDays(t),dd=dday(t),tot=of('expense').reduce((s,e)=>s+krw(e),0);
- return`<section class=hero>${scene(t.id,1)}<div class=in><div class=acts><a class=lnk href="#trips" style="color:#fff">← 내 여행</a><span class="tag gl">${t.type==='overseas'?'해외 여행 · '+esc(t.cur||'통화 미정'):'국내 여행'}</span></div>
+ return`<section class=hero>${scene(t.id,1,t.bg)}<div class=in><div class=acts><a class=lnk href="#trips" style="color:#fff">← 내 여행</a><span class="tag gl">${t.type==='overseas'?'해외 여행 · '+esc(t.cur||'통화 미정'):'국내 여행'}</span></div>
  <h1>${esc(t.title||'제목 없는 여행')}</h1><div class=route><span>${esc(t.from||'출발지')}</span><span aria-hidden=true>→</span><span>${esc(t.dest||'여행지')}</span></div>
- <div class=hbtn><button class="btn gl sm" data-act=invite>일행 초대</button><button class="btn gl sm" data-act=edittrip>여행 정보 수정</button></div></div>
+ <div class=hbtn><button class="btn gl sm" data-act=invite>일행 초대</button><button class="btn gl sm" data-act=edittrip>여행 정보 수정</button><button class="btn gl sm" data-act=bg>배경 바꾸기</button></div></div>
  <div class=glass><div><span class=k>${dd.k}</span><b>${dd.v}</b></div><div><span class=k>${t.start?fd(t.start)+' 출발':'날짜'}</span><b>${d.length?(d.length-1)+'박 '+d.length+'일':'미정'}</b></div><div><span class=k>일행</span><b>${ppl().length}명</b></div><div><span class=k>쓴 돈</span><b>${fK(tot)}</b></div></div></section>`}
 function tabs(){const L=[['home','한눈에'],['idea','계획 짜기'],['plan','확정 일정·예약'],['money','경비'],...(isOv(T())?[['fx','환전']]:[]),['settle','정산'],['pack','준비물']];
  return`<nav class=tabs aria-label="여행 메뉴"><div class=in>${L.map(([k,l])=>`<button class=tab data-act=tab data-t=${k} ${S.tab===k?'aria-current=page':''}>${l}</button>`).join('')}</div></nav>`}
@@ -470,21 +497,22 @@ async function showInvite(){const t=T();let code=t.invite;
 /* ---------- 이벤트 ---------- */
 function route(){const h=location.hash.slice(1),tid=h.startsWith('trip-')?h.slice(5):null;
  if(tid!==S.tid){S.tid=tid;S.items=[];S.itemsFor=null;S.icat='전체';S.mf='all';S.mc='전체';S.tab=(tid&&ls.get('tm-tab-'+tid))||'home';
-  if(S.me)BE.subItems(tid,its=>{S.items=its;S.itemsFor=tid;render()},e=>{fail(e)})}render()}
+  if(S.me)BE.subItems(tid,its=>{S.items=its;S.itemsFor=tid;render()},e=>{if(S.tid===tid)fail(e)})}render()}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 document.addEventListener('click',async e=>{
  const sg=e.target.closest('[data-seg]');if(sg){const k=sg.dataset.seg,f=sg.closest('form');f.elements[k].value=sg.dataset.v;$$(`[data-seg="${k}"]`,f).forEach(x=>x.setAttribute('aria-pressed',x===sg));if(k==='am'){S.loginMode=sg.dataset.v;S.lastNick=$('#nk')?.value;render();$('#nk')?.focus()}else syncForm();return}
  const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;const a=b.dataset.act,id=b.dataset.id,t=T(),it=id&&S.items.find(x=>x.id===id);
  if(a==='newtrip')openForm('trip');
- else if(a==='edittrip')openForm('trip',t);
+ else if(a==='edittrip')openForm('trip',id?S.trips.find(x=>x.id===id):t);
  else if(a==='logout'){await BE.signOut();location.hash=''}
  else if(a==='invite')showInvite();
+ else if(a==='bg')openBg(id);
  else if(a==='tab'){S.tab=b.dataset.t;ls.set('tm-tab-'+S.tid,S.tab);render();$('.tabs')?.scrollIntoView({block:'start'})}
  else if(a==='add')openForm(b.dataset.k,null,b.dataset.day?{day:b.dataset.day}:{});
  else if(a==='edit'&&it)openForm(it.kind,it);
  else if(a==='close'){if(cur?.res)cur.res(false);close()}
  else if(a==='yes'){const r=cur?.res;close();r&&r(true)}
- else if(a==='fdel'){const c=cur;close();if(c.kind==='trip')delTrip();else removeItem(c.item)}
+ else if(a==='fdel'){const c=cur;close();if(c.kind==='trip')delTrip(c.item.id);else removeItem(c.item)}
  else if(a==='like'&&it){const me=myId(),l=it.likes||[];put(id,{...it,likes:l.includes(me)?l.filter(x=>x!==me):[...l,me]})}
  else if(a==='toplan'&&it)openForm('plan',null,{title:it.title,place:it.place,memo:it.memo,cat:{'맛집':'식사','카페·디저트':'카페','쇼핑':'쇼핑','체험·액티비티':'체험'}[it.cat]||'관광',fromIdea:it.id});
  else if(a==='toexp'&&it)openForm('expense',null,{title:it.title,amount:it.amount,cur:it.cur,date:it.date,method:'card',cat:{'항공':'항공','숙소':'숙소','식당':'식비','투어·입장권':'관광·입장'}[it.btype]||(it.btype?.startsWith('교통')?'교통':'기타')});
@@ -493,13 +521,15 @@ document.addEventListener('click',async e=>{
  else if(a==='icat'){S.icat=b.dataset.c;render()}
  else if(a==='mf'){S.mf=b.dataset.v;render()}
  else if(a==='pdel'){const m=ppl().find(x=>x.id===id);if(!m)return;const used=S.items.some(x=>x.payer===id||(x.split||[]).includes(id));if(await ask(`${esc(m.name)}님을 일행에서 뺄까요?${m.uid?' 이 사람은 더 이상 이 여행을 볼 수 없어요.':''}${used?' 이 사람이 들어간 지출은 정산에서 빠져요.':''}`,'빼기'))BE.removePerson(t.id,m).catch(fail)}
- else if(a==='leave'){const m=ppl().find(x=>x.uid===myId());if(await ask('이 여행에서 나갈까요? 다시 들어오려면 초대 코드가 필요해요.','나가기')){try{await BE.removePerson(t.id,m||{id:myId(),uid:myId()});location.hash='trips'}catch(e){fail(e)}}}
- else if(a==='deltrip')delTrip();
+ else if(a==='deltrip')delTrip(id);
+ else if(a==='leave')leaveTrip(id);
  else if(a==='copy'||a==='copyset'){const txt=a==='copy'?b.dataset.c:setText();try{await navigator.clipboard.writeText(txt);toast('복사했어요')}catch(err){const i=$('#ilink');if(i&&a==='copy'){i.select();toast('선택해 두었어요. Ctrl+C로 복사하세요.')}else toast('복사할 수 없어요. 직접 선택해서 복사해 주세요.')}}
  else if(a==='preset'){const have=new Set(of('pack').map(p=>p.text)),add=[...(t.type==='overseas'?PREO:[]),...PRE].filter(x=>!have.has(x));let n=Date.now();for(const x of add)await BE.putItem(S.tid,uid(),{kind:'pack',text:x,who:'',done:false,created:n++}).catch(fail);toast(add.length?add.length+'개 넣었어요':'이미 다 들어 있어요')}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden){if(cur?.res)cur.res(false);close()}if(e.key==='Enter'&&e.target.classList?.contains('row'))e.target.click()});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'){if(cur?.res)cur.res(false);close()}});
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-bg]');if(!b||cur?.kind!=='bg')return;const k=b.dataset.bg,v=b.dataset.v;if(k==='v')cur.d.v=v;else if(k==='p')cur.d.p=+v;else cur.d.photo='';drawBg();$(`#sheet [data-bg="${k}"][data-v="${v}"]`)?.focus()});
+$('#sheet').addEventListener('change',async e=>{if(e.target.id!=='bgf'||!e.target.files[0])return;const c=cur;try{const d=await shrink(e.target.files[0]);if(cur===c){c.d.photo=d;drawBg()}}catch(err){console.error(err);toast('이 사진은 열 수 없어요. JPG나 PNG 사진을 골라 주세요.')}});
 $('#sheet').addEventListener('submit',submit);$('#sheet').addEventListener('input',syncForm);$('#sheet').addEventListener('change',syncForm);
 document.addEventListener('change',e=>{if(e.target.dataset?.act==='mc'){S.mc=e.target.value;render()}});
 document.addEventListener('input',e=>{const t=T();if(!isOv(t)||!+t.rate)return;if(e.target.id==='cvL'){const v=parseFloat(e.target.value);$('#cvK').value=isNaN(v)?'':Math.round(v*t.rate)}else if(e.target.id==='cvK'){const v=parseFloat(e.target.value);$('#cvL').value=isNaN(v)?'':Math.round(v/t.rate*100)/100}});
@@ -514,8 +544,17 @@ async function auth(f){const nick=f.elements.nick.value.trim(),pw=f.elements.pw.
  if(up&&pw!==f.elements.pw2.value){er.textContent='비밀번호 확인이 달라요.';return}
  er.textContent='';const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.textContent='잠시만요…';
  try{up?await BE.signUp(nick,pw):await BE.signIn(nick,pw)}catch(e){er.textContent=ERR[e?.code]||'로그인하지 못했어요. 잠시 뒤 다시 해 주세요.';btn.disabled=false;btn.textContent=up?'가입하고 시작하기':'로그인';console.error(e)}}
-async function delTrip(){const t=T();if(!t)return;if(!await ask(`‘${esc(t.title||'이 여행')}’을 통째로 삭제할까요? 모든 일행에게서 일정·예약·경비가 지워지고 되돌릴 수 없어요.`))return;
- try{await BE.delTrip(t.id,S.items.map(i=>i.id),t.invite);location.hash='trips';toast('여행을 삭제했어요')}catch(e){fail(e)}}
+const offTrip=()=>{BE.subItems(null,()=>{});S.itemsFor=null};
+const backTo=id=>{if(S.tid===id){S.tid=undefined;route()}};
+async function delTrip(id){const t=S.trips.find(x=>x.id===(id||S.tid));if(!t)return;
+ if(t.owner!==myId()){toast('여행을 만든 사람만 삭제할 수 있어요');return}
+ if(!await ask(`‘${esc(t.title||'이 여행')}’을 통째로 삭제할까요? 모든 일행에게서 일정·예약·경비가 지워지고 되돌릴 수 없어요.`))return;
+ try{toast('삭제하는 중이에요…');const its=await BE.listItems(t.id);if(S.tid===t.id)offTrip();await BE.delTrip(t.id,its.map(i=>i.id),t.invite);if(S.tid===t.id)location.hash='trips';toast('여행을 삭제했어요')}
+ catch(e){fail(e,'삭제하지 못했어요. 연결을 확인해 주세요.');backTo(t.id)}}
+async function leaveTrip(id){const t=S.trips.find(x=>x.id===(id||S.tid));if(!t)return;const m=(t.people||[]).find(x=>x.uid===myId());
+ if(!await ask(`‘${esc(t.title||'이 여행')}’에서 나갈까요? 다시 들어오려면 초대 코드가 필요해요.`,'나가기'))return;
+ try{if(S.tid===t.id)offTrip();await BE.removePerson(t.id,m||{id:myId(),uid:myId()});if(S.tid===t.id)location.hash='trips';toast('여행에서 나왔어요')}
+ catch(e){fail(e,'나가지 못했어요. 연결을 확인해 주세요.');backTo(t.id)}}
 function setText(){const t=T(),{tr}=settle(),tot=of('expense').reduce((s,e)=>s+krw(e),0);return`[${t.title||'여행'} 정산]\n총 지출 ${fK(tot)} (1인 ${fK(tot/(ppl().length||1))})\n`+(tr.length?tr.map(x=>`${mName(x.f)} → ${mName(x.t)} ${fK(x.m)}`).join('\n'):'보낼 돈 없음')}
 
 /* ---------- 시작 ---------- */
